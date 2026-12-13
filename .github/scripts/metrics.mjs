@@ -150,7 +150,7 @@ try {
       const response = await fetch(url + '&page=' + page, {
         headers: {
           Accept: 'application/vnd.github.star+json',
-          ...(process.env.GH_TOKEN && { Authorization: 'Bearer ' + process.env.GH_TOKEN }),
+          ...(process.env.STARS_TOKEN && { Authorization: 'Bearer ' + process.env.STARS_TOKEN }),
         },
         signal: AbortSignal.timeout(8000),
       });
