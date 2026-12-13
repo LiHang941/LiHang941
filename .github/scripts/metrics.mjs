@@ -15,11 +15,9 @@ const query = `query($login: String!, $author: ID!, $cursor: String) {
     repositories(first: 50, after: $cursor, ownerAffiliations: OWNER, privacy: PUBLIC, isFork: false) {
       pageInfo { hasNextPage endCursor }
       nodes {
+        name
         stargazerCount
         forkCount
-        stargazers(last: 100, orderBy: {field: STARRED_AT, direction: ASC}) {
-          edges { starredAt }
-        }
         defaultBranchRef {
           target {
             ... on Commit {
@@ -138,18 +136,38 @@ function bars(target, counts, labels) {
 const stars = Array(7).fill(0);
 const hours = Array(24).fill(0);
 for (const repo of repos) {
-  for (const { starredAt } of repo.stargazers.edges) {
-    const age = year - new Date(Date.parse(starredAt) + zone).getUTCFullYear();
-    if (age >= 0 && age < stars.length) stars[stars.length - 1 - age]++;
-  }
   for (const { committedDate } of repo.defaultBranchRef?.target?.history?.nodes ?? []) {
     hours[new Date(Date.parse(committedDate) + zone).getUTCHours()]++;
   }
 }
 const total = items => items.reduce((a, b) => a + b, 0);
 const activeDays = days.filter(day => day.contributionCount > 0).length;
-overview.push(text(24, 274, 'Stars by year', 16, 'font-weight="bold"'));
-bars(overview, stars, stars.map((_, i) => [i + 0.2, year - 6 + i]));
+// The workflow token cannot list individual stargazers on other repositories.
+// Use the public feed, and keep both charts available if it is rate limited.
+try {
+  for (const repo of repos.filter(r => r.stargazerCount > 0)) {
+    const url = 'https://api.github.com/repos/' + login + '/' + repo.name + '/stargazers?per_page=100';
+    for (let page = 1; page <= Math.ceil(repo.stargazerCount / 100); page++) {
+      const response = await fetch(url + '&page=' + page, {
+        headers: { Accept: 'application/vnd.github.star+json' },
+        signal: AbortSignal.timeout(8000),
+      });
+      if (!response.ok) throw new Error('Stargazers API HTTP ' + response.status);
+      for (const { starred_at } of await response.json()) {
+        const age = year - new Date(Date.parse(starred_at) + zone).getUTCFullYear();
+        if (age >= 0 && age < stars.length) stars[stars.length - 1 - age]++;
+      }
+    }
+  }
+  overview.push(text(24, 274, 'Stars by year', 16, 'font-weight="bold"'));
+  bars(overview, stars, stars.map((_, i) => [i + 0.2, year - 6 + i]));
+} catch (error) {
+  console.warn(error.message + ' — displaying contributions by weekday');
+  const counts = Array(7).fill(0);
+  for (const day of days) counts[day.weekday] += day.contributionCount;
+  overview.push(text(24, 274, 'Contributions by weekday', 16, 'font-weight="bold"'));
+  bars(overview, counts, ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((day, i) => [i + 0.2, day]));
+}
 overview.push(text(24, 413, `${activeDays} active days  ·  ${peak} contributions on the busiest day`, 14));
 breakdown.push(text(24, 274, `Commit hours · ${total(hours)} commits`, 16, 'font-weight="bold"'));
 bars(breakdown, hours, [[0, '00'], [6, '06'], [12, '12'], [18, '18'], [23, '23']]);
