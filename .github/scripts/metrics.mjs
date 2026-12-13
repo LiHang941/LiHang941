@@ -17,8 +17,6 @@ const query = `query($login: String!, $author: ID!, $cursor: String) {
       nodes {
         stargazerCount
         forkCount
-        issues(states: OPEN) { totalCount }
-        pullRequests(states: OPEN) { totalCount }
         stargazers(last: 100, orderBy: {field: STARRED_AT, direction: ASC}) {
           edges { starredAt }
         }
@@ -42,7 +40,14 @@ let cursor, user;
 do {
   const args = ['api', 'graphql', '-f', 'query=' + query, '-f', 'login=' + login, '-f', 'author=' + author];
   if (cursor) args.push('-f', 'cursor=' + cursor);
-  const response = JSON.parse(execFileSync('gh', args, { encoding: 'utf8' }));
+  let response;
+  try {
+    response = JSON.parse(execFileSync('gh', args, { encoding: 'utf8' }));
+  } catch (error) {
+    const errors = error.stdout?.startsWith('{') && JSON.parse(error.stdout).errors;
+    if (!errors) throw error;
+    throw new Error([...new Set(errors.map(e => e.path?.at(-1) + ': ' + e.message))].join(', '));
+  }
   if (response.errors) throw new Error(JSON.stringify(response.errors));
   user = response.data.user;
   const { nodes, pageInfo } = user.repositories;
@@ -81,10 +86,10 @@ const overview = stats.flatMap(([value, label], i) => [
 ]);
 overview.push(text(24, 147, calendar.totalContributions + ' contributions in the last year', 16));
 const colors = ['#213e55', '#206568', '#299889', '#50cbad', '#a5f7cf'];
-const peak = Math.max(1, ...days.map(d => d.contributionCount));
+const peak = Math.max(0, ...days.map(d => d.contributionCount));
 calendar.weeks.forEach(({ contributionDays }, i) => {
   for (const { date, contributionCount: n, weekday } of contributionDays) {
-    const level = Math.ceil(4 * Math.sqrt(n / peak));
+    const level = Math.ceil(4 * Math.sqrt(n / (peak || 1)));
     overview.push(`<rect x="${24 + i * 8}" y="${165 + weekday * 10}" width="6.5" height="8" rx="1.5" fill="${colors[level]}"><title>${date} · ${n}</title></rect>`);
   }
 });
@@ -142,10 +147,10 @@ for (const repo of repos) {
   }
 }
 const total = items => items.reduce((a, b) => a + b, 0);
-const open = field => total(repos.map(repo => repo[field].totalCount));
+const activeDays = days.filter(day => day.contributionCount > 0).length;
 overview.push(text(24, 274, 'Stars by year', 16, 'font-weight="bold"'));
 bars(overview, stars, stars.map((_, i) => [i + 0.2, year - 6 + i]));
-overview.push(text(24, 413, `${open('issues')} open issues  ·  ${open('pullRequests')} open pull requests`, 14));
+overview.push(text(24, 413, `${activeDays} active days  ·  ${peak} contributions on the busiest day`, 14));
 breakdown.push(text(24, 274, `Commit hours · ${total(hours)} commits`, 16, 'font-weight="bold"'));
 bars(breakdown, hours, [[0, '00'], [6, '06'], [12, '12'], [18, '18'], [23, '23']]);
 breakdown.push(text(24, 413, `Up to 50 commits by ${login} per default branch`, 14));
