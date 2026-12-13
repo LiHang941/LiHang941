@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 
 const login = process.env.GITHUB_REPOSITORY_OWNER || 'LiHang941';
 const author = execFileSync('gh', ['api', 'users/' + login, '--jq', '.node_id'], { encoding: 'utf8' }).trim();
@@ -15,7 +15,6 @@ const query = `query($login: String!, $author: ID!, $cursor: String) {
     repositories(first: 50, after: $cursor, ownerAffiliations: OWNER, privacy: PUBLIC, isFork: false) {
       pageInfo { hasNextPage endCursor }
       nodes {
-        name
         stargazerCount
         forkCount
         defaultBranchRef {
@@ -133,7 +132,7 @@ function bars(target, counts, labels) {
   for (const [i, label] of labels) target.push(text(24 + step * i, 387, label, 13, 'class="sub"'));
 }
 
-const stars = Array(7).fill(0);
+
 const hours = Array(24).fill(0);
 for (const repo of repos) {
   for (const { committedDate } of repo.defaultBranchRef?.target?.history?.nodes ?? []) {
@@ -142,34 +141,19 @@ for (const repo of repos) {
 }
 const total = items => items.reduce((a, b) => a + b, 0);
 const activeDays = days.filter(day => day.contributionCount > 0).length;
-// Query the REST feed separately so a star history outage cannot block both charts.
-try {
-  for (const repo of repos.filter(r => r.stargazerCount > 0)) {
-    const url = 'https://api.github.com/repos/' + login + '/' + repo.name + '/stargazers?per_page=100';
-    for (let page = 1; page <= Math.ceil(repo.stargazerCount / 100); page++) {
-      const response = await fetch(url + '&page=' + page, {
-        headers: {
-          Accept: 'application/vnd.github.star+json',
-          ...(process.env.STARS_TOKEN && { Authorization: 'Bearer ' + process.env.STARS_TOKEN }),
-        },
-        signal: AbortSignal.timeout(8000),
-      });
-      if (!response.ok) throw new Error('Stargazers API HTTP ' + response.status);
-      for (const { starred_at } of await response.json()) {
-        const age = year - new Date(Date.parse(starred_at) + zone).getUTCFullYear();
-        if (age >= 0 && age < stars.length) stars[stars.length - 1 - age]++;
-      }
-    }
-  }
-  overview.push(text(24, 274, 'Stars by year', 16, 'font-weight="bold"'));
-  bars(overview, stars, stars.map((_, i) => [i + 0.2, year - 6 + i]));
-} catch (error) {
-  console.warn(error.message + ' — displaying contributions by weekday');
-  const counts = Array(7).fill(0);
-  for (const day of days) counts[day.weekday] += day.contributionCount;
-  overview.push(text(24, 274, 'Contributions by weekday', 16, 'font-weight="bold"'));
-  bars(overview, counts, ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((day, i) => [i + 0.2, day]));
-}
+// Keep the last observed total for each year. Older snapshots come from the
+// corresponding metrics.svg commits. A missing observation is not zero stars.
+const historyPath = '.github/star-history.json';
+const history = JSON.parse(readFileSync(historyPath, 'utf8'));
+history[year] = { date: asOf, stars: sum('stargazerCount') };
+const years = Array.from({ length: 6 }, (_, i) => year - 5 + i);
+const counts = years.map(y => history[y]?.stars ?? 0);
+overview.push(text(24, 274, 'Total stars · latest snapshot by year', 16, 'font-weight="bold"'));
+bars(overview, counts, years.map((y, i) => [i + 0.25, y]));
+years.forEach((y, i) => {
+  if (!history[y]) overview.push(text(58 + i * 72, 350, 'N/A', 12, 'class="sub" text-anchor="middle"'));
+});
+writeFileSync(historyPath, JSON.stringify(history, null, 2) + '\n');
 overview.push(text(24, 413, `${activeDays} active days  ·  ${peak} contributions on the busiest day`, 14));
 breakdown.push(text(24, 274, `Commit hours · ${total(hours)} commits`, 16, 'font-weight="bold"'));
 bars(breakdown, hours, [[0, '00'], [6, '06'], [12, '12'], [18, '18'], [23, '23']]);
