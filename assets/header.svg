@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="272" viewBox="0 0 1040 272" role="img" aria-labelledby="title">
+  <title id="title">LiHang — Java and TypeScript</title>
+  <defs>
+    <clipPath id="frame"><rect width="1040" height="272" rx="18"/></clipPath>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#102642"/><stop offset=".45" stop-color="#407b93"/><stop offset=".76" stop-color="#ffcb96"/>
+    </linearGradient>
+    <radialGradient id="light" cx="74%" cy="53%" r="45%">
+      <stop stop-color="#ff9c77"/><stop offset=".32" stop-color="#f9b78b" stop-opacity=".8"/><stop offset="1" stop-color="#79cccf" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="lake" x2="0" y2="1">
+      <stop stop-color="#94c7be"/><stop offset="1" stop-color="#23566d"/>
+    </linearGradient>
+    <linearGradient id="shade">
+      <stop stop-color="#081a30"/><stop offset=".27" stop-color="#0b2037" stop-opacity=".96"/><stop offset=".69" stop-color="#0a243b" stop-opacity="0"/>
+    </linearGradient>
+    <path id="pine" d="M0 0l-4 17 2-1-5 11 4-1-7 13 6-2-9 15 8-2-11 17 11-3-13 18 16-4v10h4V78l16 4-12-18 10 3L5 50l8 2-9-15 6 2-7-13 4 1-5-11 2 1z"/>
+    <path id="star" d="M0-6 1-1 5 0 1 1 0 6-1 1-5 0-1-1Z"/>
+  </defs>
+  <g clip-path="url(#frame)">
+    <path fill="url(#sky)" d="M0 0h1040v272H0z"/>
+    <path fill="url(#light)" d="M0 0h1040v272H0z"/>
+    <g fill="#fff7da">
+      <circle cx="774" cy="117" r="46"/>
+      <use href="#star" x="544" y="54"/><use href="#star" x="918" y="38"/>
+      <path opacity=".73" d="M469 23h2v2h-2zM640 64h3v3h-3zM695 24h2v2h-2zM839 63h2v2h-2zM566 88h2v2h-2zM1009 38h2v2h-2zM579 36h2v2h-2zM871 19h2v2h-2zM739 41h2v2h-2zM953 56h2v2h-2zM617 22h2v2h-2z"/>
+    </g>
+    <path fill="#ffe2b5" opacity=".47" d="M608 96l54-3 12-4 28 1 14 3 36 3zM788 111l54-4 22-7 29 3 12 4 45 4zM690 124l61-3 44 3z"/>
+    <path fill="#947e86" d="M480 181l86-50 47 9 65-30 16 8 12-1 46 26 26-12 13 4 64-24 42 12 65-22 84 80v22H480z"/>
+    <path fill="#547889" d="M394 158l90-49 31 7 61-32 39 28 9 2 30 25 44 8 32 15 60-6 45-26 18 6 22-7 69-45 20 9 25-14 52 32v95H394z"/>
+    <path fill="#345d73" d="M354 166l95-58 18 3 46-21 69 44 22 6 36 24 90 16 58-8 42-15 22-2 53-32 24 5 63-30 49-44v151H354z"/>
+    <path fill="#1c435b" d="M317 213V125l107-44 33 33 39 5 33 23 59 21 34 21 82 12-22 5H386zM804 197l52-19 33-8 39-23 32-8 49-39 31-11v113z"/>
+    <path fill="url(#lake)" d="M410 198h630v74H410z"/>
+    <path fill="#fce3b0" opacity=".84" d="M721 199h107l-48 3 21 2-69 1 38-3zM759 209h63l-41 2h-38zM735 216l56-2 22 2-57 2zM762 223h47l-64 3zM716 232h70l-32 3zM774 238h57l-68 3zM741 249l53-3 12 2zM713 257h72l-20 2z"/>
+    <path fill="#c3e6da" opacity=".6" d="M578 207h82l-31 2zM662 213h58l-39 2zM864 213h70l-25 2zM812 231h72l-41 2zM617 238h84l-54 2zM682 245h53l-29 2zM835 251l47-2 36 2z"/>
+    <g transform="translate(697 224)">
+      <path fill="#102e44" d="M-21-3h42l-7 6h-29zM-1-41h2v38h-2z"/>
+      <path fill="#fff1cd" d="M-3-39v33h-17q11-13 17-33M3-32Q14-20 16-8H3Z"/>
+      <path fill="#325a66" d="M-11 6h27l-27 2zM-7 11H6l-7 2z"/>
+    </g>
+    <path fill="none" stroke="#203c50" stroke-width="2.5" stroke-linecap="round" d="M842 71q7-1 11 5 2-7 9-9m-46 16q5 0 8 4 1-5 6-7m44-24q5 0 8 4 1-5 6-7"/>
+    <g fill="#0d2b41">
+      <use href="#pine" transform="translate(410 92.6) scale(1.2)"/>
+      <use href="#pine" transform="translate(434 116.4) scale(0.88)"/>
+      <use href="#pine" transform="translate(460 94.5) scale(1.19)"/>
+      <use href="#pine" transform="translate(478 130.8) scale(0.75)"/>
+      <use href="#pine" transform="translate(502 123.4) scale(0.95)"/>
+      <use href="#pine" transform="translate(519 139.6) scale(0.74)"/>
+      <use href="#pine" transform="translate(541 143.4) scale(0.8)"/>
+      <use href="#pine" transform="translate(557 171.2) scale(0.48)"/>
+      <use href="#pine" transform="translate(574 165.7) scale(0.59)"/>
+      <use href="#pine" transform="translate(585 186.8) scale(0.37)"/>
+      <use href="#pine" transform="translate(601 182.6) scale(0.43)"/>
+      <use href="#pine" transform="translate(611 193.2) scale(0.32)"/>
+      <use href="#pine" transform="translate(623 204.0) scale(0.23)"/>
+      <use href="#pine" transform="translate(921 187.0) scale(0.31)"/>
+      <use href="#pine" transform="translate(932 168.6) scale(0.51)"/>
+      <use href="#pine" transform="translate(948 171.8) scale(0.45)"/>
+      <use href="#pine" transform="translate(960 147.0) scale(0.77)"/>
+      <use href="#pine" transform="translate(979 130.0) scale(0.92)"/>
+      <use href="#pine" transform="translate(991 155.7) scale(0.67)"/>
+      <use href="#pine" transform="translate(1005 92.5) scale(1.35)"/>
+      <use href="#pine" transform="translate(1021 123.0) scale(1)"/>
+      <use href="#pine" transform="translate(1037 68.2) scale(1.63)"/>
+      <path d="M0 157l451 25 61 13 102 22 48 10-101 4 44 10 67 12 55 19H0zM896 217l51-13 93-11v26z"/>
+    </g>
+    <path fill="#091f34" d="M840 272l61-21 60-11 35-20 44-5v57zM320 272v-62l157 7 65 29 76 26z"/>
+    <path fill="url(#shade)" d="M0 0h1040v272H0z"/>
+    <text x="59" y="142" fill="#f7f8ef" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="94" textLength="292" lengthAdjust="spacingAndGlyphs" letter-spacing="-4">LiHang</text>
+    <path fill="#75e6ce" d="M374 133h44v10h-44z"/>
+    <text x="65" y="200" fill="#b8dbde" font-family="Consolas, Menlo, monospace" font-size="27" letter-spacing="1">Java<tspan fill="#75e6ce"> / </tspan>TypeScript</text>
+  </g>
+</svg>
