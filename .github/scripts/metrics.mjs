@@ -142,14 +142,16 @@ for (const repo of repos) {
 }
 const total = items => items.reduce((a, b) => a + b, 0);
 const activeDays = days.filter(day => day.contributionCount > 0).length;
-// The workflow token cannot list individual stargazers on other repositories.
-// Use the public feed, and keep both charts available if it is rate limited.
+// Query the REST feed separately so a star history outage cannot block both charts.
 try {
   for (const repo of repos.filter(r => r.stargazerCount > 0)) {
     const url = 'https://api.github.com/repos/' + login + '/' + repo.name + '/stargazers?per_page=100';
     for (let page = 1; page <= Math.ceil(repo.stargazerCount / 100); page++) {
       const response = await fetch(url + '&page=' + page, {
-        headers: { Accept: 'application/vnd.github.star+json' },
+        headers: {
+          Accept: 'application/vnd.github.star+json',
+          ...(process.env.GH_TOKEN && { Authorization: 'Bearer ' + process.env.GH_TOKEN }),
+        },
         signal: AbortSignal.timeout(8000),
       });
       if (!response.ok) throw new Error('Stargazers API HTTP ' + response.status);
