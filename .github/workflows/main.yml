@@ -7,6 +7,7 @@ on:
     branches: [main]
     paths:
       - README.md
+      - .github/scripts/metrics.mjs
       - .github/workflows/main.yml
   workflow_dispatch:
 
@@ -20,47 +21,21 @@ concurrency:
 jobs:
   github-metrics-personal:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 5
     steps:
-      - name: Personal metrics
-        uses: lowlighter/metrics@366f8b9dfe3a59656c67d5dcad9950f59c9bc96d
-        with:
-          filename: metrics.svg
-          token: ${{ secrets.METRICS_TOKEN }}
-          committer_token: ${{ secrets.GITHUB_TOKEN }}
-          user: LiHang941
-          config_timezone: Asia/Shanghai
-          config_order: base.header, isocalendar, base.repositories, followup, people
-          config_padding: 10%
-          use_prebuilt_image: master
-          base: "header, repositories"
-          plugin_isocalendar: yes
-          plugin_lines: yes
-          plugin_traffic: yes
-          plugin_followup: yes
-          plugin_people: yes
-          plugin_people_types: followers, following
-          plugin_people_limit: 28
-          plugin_people_size: 28
-      - name: Personal metrics (additional)
-        uses: lowlighter/metrics@366f8b9dfe3a59656c67d5dcad9950f59c9bc96d
-        with:
-          filename: metrics.additional.svg
-          token: ${{ secrets.METRICS_TOKEN }}
-          committer_token: ${{ secrets.GITHUB_TOKEN }}
-          user: LiHang941
-          config_timezone: Asia/Shanghai
-          config_order: habits, stargazers, languages, topics
-          config_padding: 10%
-          use_prebuilt_image: master
-          base: ""
-          plugin_habits: yes
-          plugin_habits_from: 200
-          plugin_habits_facts: no
-          plugin_habits_charts: yes
-          plugin_stargazers: yes
-          plugin_languages: yes
-          plugin_languages_ignored: html, css, tex, less, makefile, qmake, lex, cmake, gnuplot
-          plugin_languages_skipped: lowlighter
-          plugin_topics: yes
-          plugin_topics_mode: mastered
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - name: Generate both charts from public GitHub data
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node .github/scripts/metrics.mjs
+      - name: Publish changed charts
+        run: |
+          git add -- metrics.svg metrics.additional.svg
+          if git diff --cached --quiet; then
+            echo "Charts are up to date"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update GitHub profile charts"
+          git push origin HEAD:main

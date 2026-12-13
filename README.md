@@ -15,6 +15,6 @@
 ### GitHub 统计
 
 <p align="center">
-  <img src="./metrics.svg" width="390" align="top" alt="GitHub 贡献日历、仓库和协作统计">
-  <img src="./metrics.additional.svg" width="390" align="top" alt="提交时段、星标趋势与常用语言">
+  <img src="./metrics.svg" width="390" align="top" alt="GitHub 贡献日历、公开仓库与星标趋势">
+  <img src="./metrics.additional.svg" width="390" align="top" alt="常用语言与提交时段分布">
 </p>
